@@ -1,6 +1,16 @@
 -- Объекты прикладной логики. Выполняется после 00_schema.sql.
--- Вся бизнес-логика проектируется заново для расчётного задания; старые лабораторные не нужны.
 BEGIN;
+
+-- Удаляем устаревшие объекты при обновлении ранее установленной БД.
+DROP FUNCTION IF EXISTS dsh_07_orders_by_status_rz(VARCHAR);
+DROP FUNCTION IF EXISTS dsh_07_list_orders_rz();
+DROP FUNCTION IF EXISTS dsh_07_list_clients_rz();
+DROP FUNCTION IF EXISTS dsh_07_list_packages_rz();
+DROP FUNCTION IF EXISTS dsh_07_list_couriers_rz();
+DROP FUNCTION IF EXISTS dsh_07_list_users_rz();
+DROP FUNCTION IF EXISTS dsh_07_dashboard_rz();
+DROP VIEW IF EXISTS dsh_07_admin_orders_rz;
+DROP PROCEDURE IF EXISTS dsh_07_create_package_rz(INTEGER, INTEGER, VARCHAR, VARCHAR, NUMERIC, VARCHAR, VARCHAR);
 
 -- Индексы: внешний ключ сам по себе не создаёт индекс на дочернем поле.
 CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_client_rz
@@ -145,13 +155,6 @@ GROUP BY o.order_number, o.order_date, o.delivery_type, o.delivery_cost,
          o.order_status, o.client_phone, c.client_surname, c.client_name,
          o.courier_phone, r.courier_surname, r.courier_name;
 
-CREATE OR REPLACE VIEW dsh_07_admin_orders_rz AS
-SELECT o.*, c.client_surname, c.client_name,
-       r.courier_surname, r.courier_name
-FROM dsh_07_orders_rz o
-JOIN dsh_07_clients_rz c ON c.client_phone = o.client_phone
-LEFT JOIN dsh_07_couriers_rz r ON r.courier_phone = o.courier_phone;
-
 CREATE OR REPLACE VIEW dsh_07_manager_clients_rz AS
 SELECT c.client_phone, c.client_surname, c.client_name,
        c.client_email, c.client_address,
@@ -187,18 +190,6 @@ RETURNS BIGINT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg
   SELECT COUNT(*) FROM dsh_07_orders_rz;
 $$;
 
--- Табличная функция (набор строк с явно определёнными колонками).
-CREATE OR REPLACE FUNCTION dsh_07_orders_by_status_rz(p_status VARCHAR DEFAULT NULL)
-RETURNS TABLE (
-  order_number INTEGER, delivery_cost NUMERIC, order_status VARCHAR
-)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT o.order_number, o.delivery_cost, o.order_status
-  FROM dsh_07_orders_rz o
-  WHERE p_status IS NULL OR o.order_status = p_status
-  ORDER BY o.order_date DESC, o.order_number DESC;
-$$;
-
 -- Табличная функция: 10 самых дорогих заказов.
 CREATE OR REPLACE FUNCTION dsh_07_top10_orders_rz()
 RETURNS TABLE(order_number INTEGER, delivery_cost NUMERIC, order_status VARCHAR)
@@ -207,39 +198,6 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   FROM dsh_07_orders_rz AS o
   ORDER BY o.delivery_cost DESC, o.order_number DESC
   LIMIT 10;
-$$;
-
--- Чтение через хранимые функции, которые используют ролевые VIEW.
--- Приложение не составляет прямые SELECT к бизнес-таблицам.
-CREATE OR REPLACE FUNCTION dsh_07_list_orders_rz()
-RETURNS SETOF dsh_07_manager_orders_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_manager_orders_rz;
-$$;
-CREATE OR REPLACE FUNCTION dsh_07_list_clients_rz()
-RETURNS SETOF dsh_07_manager_clients_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_manager_clients_rz;
-$$;
-CREATE OR REPLACE FUNCTION dsh_07_list_packages_rz()
-RETURNS SETOF dsh_07_manager_packages_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_manager_packages_rz;
-$$;
-CREATE OR REPLACE FUNCTION dsh_07_list_couriers_rz()
-RETURNS SETOF dsh_07_manager_couriers_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_manager_couriers_rz;
-$$;
-CREATE OR REPLACE FUNCTION dsh_07_list_users_rz()
-RETURNS SETOF dsh_07_admin_users_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_admin_users_rz;
-$$;
-CREATE OR REPLACE FUNCTION dsh_07_dashboard_rz()
-RETURNS SETOF dsh_07_admin_dashboard_rz
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT * FROM dsh_07_admin_dashboard_rz;
 $$;
 
 -- CRUD. Все изменения из веб-приложения проходят через процедуры.
@@ -281,22 +239,19 @@ CREATE OR REPLACE PROCEDURE dsh_07_create_order_rz(
   p_type VARCHAR, p_cost NUMERIC, p_courier VARCHAR DEFAULT NULL
 ) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  INSERT INTO dsh_07_orders_rz(order_number, client_phone, order_date, delivery_type, delivery_cost, order_status)
-  VALUES (p_number, p_client, p_date, p_type, p_cost, 'Новый');
-  IF p_courier IS NOT NULL AND p_courier <> '' THEN
-    UPDATE dsh_07_orders_rz SET courier_phone = p_courier
-    WHERE order_number = p_number;
-  END IF;
+  INSERT INTO dsh_07_orders_rz
+    (order_number, client_phone, courier_phone, order_date,
+     delivery_type, delivery_cost, order_status)
+  VALUES (p_number, p_client, NULLIF(p_courier, ''), p_date,
+          p_type, p_cost, 'Новый');
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_set_order_status_rz(
   p_number INTEGER, p_status VARCHAR
 ) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM dsh_07_orders_rz WHERE order_number = p_number) THEN
-    RAISE EXCEPTION 'Заказ не найден';
-  END IF;
   UPDATE dsh_07_orders_rz SET order_status = p_status WHERE order_number = p_number;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Заказ не найден'; END IF;
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_assign_courier_rz(
@@ -312,10 +267,8 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_remove_order_rz(p_number INTEGER)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM dsh_07_orders_rz WHERE order_number = p_number) THEN
-    RAISE EXCEPTION 'Заказ не найден';
-  END IF;
   DELETE FROM dsh_07_orders_rz WHERE order_number = p_number;
+  IF NOT FOUND THEN RAISE EXCEPTION 'Заказ не найден'; END IF;
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_create_package_rz(

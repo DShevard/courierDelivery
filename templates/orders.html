@@ -48,7 +48,7 @@
             <form method="post" action="{{ url_for('assign_courier', number=o.order_number) }}" class="inline-form">
               <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <select name="courier" aria-label="Назначить курьера">
-                <option value="">Не назначен</option>{% for c in couriers %}<option value="{{ c.courier_phone }}" {% if
+                <option value="">Не назначен</option>{% for c in couriers if c.courier_status != 'Недоступен' or c.courier_phone == o.courier_phone %}<option value="{{ c.courier_phone }}" {% if
                   c.courier_phone==o.courier_phone %}selected{% endif %}>{{ c.courier_surname }} {{ c.courier_name }}
                 </option>{% endfor %}
               </select><button class="btn small-btn">Сохранить</button>

@@ -43,7 +43,7 @@ DB = {
     'host': os.getenv('DB_HOST', '127.0.0.1'),
     'port': int(os.getenv('DB_PORT', '5432')),
     'dbname': os.getenv('DB_NAME', 'dsh_07_courier'),
-    'user': os.getenv('DB_USER', 'postgres'),
+    'user': os.getenv('DB_USER', 'courier_app'),
     'password': os.getenv('DB_PASSWORD', ''),
     'sslmode': os.getenv('DB_SSLMODE', 'prefer'),
     'connect_timeout': 5,
@@ -214,7 +214,7 @@ def logout():
 @login_required
 def dashboard():
     count = fetch_one('SELECT dsh_07_total_orders_rz() AS total')['total']
-    orders = fetch_all('''SELECT * FROM dsh_07_list_orders_rz()
+    orders = fetch_all('''SELECT * FROM dsh_07_manager_orders_rz
                          ORDER BY order_date DESC NULLS LAST, order_number DESC LIMIT 6''')
     return render_template('dashboard.html', title='Главная', count=count, orders=orders)
 
@@ -225,12 +225,7 @@ def orders():
     status = request.args.get('status', '')
     if status and status not in STATUSES:
         abort(400)
-    view = (
-        'dsh_07_admin_orders_rz'
-        if g.user['role'] == 'admin'
-        else 'dsh_07_manager_orders_rz'
-    )
-    rows = fetch_all(f'''SELECT * FROM {view}
+    rows = fetch_all('''SELECT * FROM dsh_07_manager_orders_rz
                         WHERE (%s = '' OR order_status = %s)
                         ORDER BY order_date DESC NULLS LAST, order_number DESC''',
                      (status, status))
@@ -251,7 +246,9 @@ def new_order():
             'Заказ создан', url_for('orders'),
         )
     clients = fetch_all('SELECT * FROM dsh_07_manager_clients_rz ORDER BY client_surname')
-    couriers = fetch_all('SELECT * FROM dsh_07_manager_couriers_rz ORDER BY courier_surname')
+    couriers = fetch_all("""SELECT * FROM dsh_07_manager_couriers_rz
+                            WHERE courier_status <> 'Недоступен'
+                            ORDER BY courier_surname""")
     return render_template('order_form.html', title='Новый заказ', clients=clients,
                            couriers=couriers, today=date.today().isoformat())
 
@@ -336,7 +333,7 @@ def new_package():
                       (f.get('order'), f.get('type'), f.get('description'),
                        f.get('weight'), f.get('sender'), f.get('recipient')),
                       'Отправление добавлено', url_for('packages'))
-    orders_list = fetch_all('SELECT order_number FROM dsh_07_list_orders_rz() ORDER BY order_number')
+    orders_list = fetch_all('SELECT order_number FROM dsh_07_manager_orders_rz ORDER BY order_number')
     return render_template('package_form.html', title='Новое отправление', package=None,
                            orders_list=orders_list)
 
@@ -448,14 +445,7 @@ def delete_user(user_id):
 def stats():
     totals = fetch_one('SELECT * FROM dsh_07_admin_dashboard_rz')
     top = fetch_all('SELECT * FROM dsh_07_top10_orders_rz() ORDER BY delivery_cost DESC')
-    optional_py = fetch_one('''SELECT to_regprocedure('dsh_07_phone_digits_plperl_rz(text)')
-                             IS NOT NULL AS installed''')['installed']
-    py_demo = None
-    if optional_py:
-        py_demo = fetch_one('SELECT dsh_07_phone_digits_plperl_rz(%s) AS normalized',
-                            ('+7 (999) 123-45-67',))['normalized']
-    return render_template('stats.html', title='Статистика', totals=totals,
-                           top=top, optional_py=optional_py, py_demo=py_demo)
+    return render_template('stats.html', title='Статистика', totals=totals, top=top)
 
 
 @app.cli.command('init-admin')

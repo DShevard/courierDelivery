@@ -13,7 +13,7 @@ CREATE TABLE dsh_07_couriers_rz (
     courier_surname VARCHAR(50) NOT NULL,
     courier_name VARCHAR(50) NOT NULL,
     courier_transport VARCHAR(30) NOT NULL,
-    courier_status VARCHAR(30) NOT NULL DEFAULT 'Свободен'
+    courier_status VARCHAR(30) NOT NULL DEFAULT 'Недоступен'
       CHECK(courier_status IN ('Свободен', 'На линии', 'Недоступен'))
 );
 

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+    <h1>{{ title }}</h1><a class="btn" href="{{ url_for('couriers') }}">К курьерам</a>
+</div>
+<section class="panel form-panel">
+    <form method="post" class="form-grid"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Телефон <input name="phone" value="{{ courier.courier_phone if courier else '' }}" {% if courier
+                %}disabled{% else %}required{% endif %}></label>
+        <label>Фамилия <input name="surname" value="{{ courier.courier_surname if courier else '' }}" required></label>
+        <label>Имя <input name="name" value="{{ courier.courier_name if courier else '' }}" required></label>
+        <label>Транспорт <input name="transport" value="{{ courier.courier_transport if courier else '' }}"
+                required></label>
+        {% if courier %}
+        <label>Рабочий статус
+            {% if courier.courier_status == 'На линии' %}
+            <input name="status" value="На линии" readonly>
+            {% else %}
+            <select name="status">
+                {% for s in courier_statuses if s != 'На линии' %}
+                <option {% if courier.courier_status==s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+            {% endif %}
+        </label>
+        {% endif %}
+        <div class="full"><button class="btn primary">Сохранить</button></div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,410 @@
+:root {
+    --bg: #f6f7fb;
+    --surface: #fff;
+    --ink: #202938;
+    --muted: #667387;
+    --line: #e6e9f0;
+    --brand: #225bd5;
+    --brand-hover: #1649ae;
+    --danger: #b52b42;
+    --radius: 14px;
+    color-scheme: light
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif
+}
+
+a {
+    color: var(--brand);
+    text-decoration: none
+}
+
+a:hover {
+    text-decoration: underline
+}
+
+.topbar {
+    background: #172943;
+    color: white
+}
+
+.topbar-inner {
+    max-width: 1250px;
+    margin: auto;
+    min-height: 72px;
+    padding: 12px 26px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    justify-content: space-between;
+    flex-wrap: wrap
+}
+
+.brand {
+    font-weight: 800;
+    color: white;
+    white-space: nowrap;
+    font-size: 21px;
+    letter-spacing: -.7px
+}
+
+.brand.big {
+    color: #172943;
+    font-size: 30px
+}
+
+.topbar nav {
+    display: flex;
+    gap: 17px;
+    flex-wrap: wrap
+}
+
+.topbar nav a,
+.account {
+    color: #dce8fb;
+    font-size: 13px
+}
+
+.topbar nav a:hover {
+    color: white;
+    text-decoration: none
+}
+
+.account {
+    display: flex;
+    align-items: center;
+    gap: 12px
+}
+
+.linkbutton {
+    background: none;
+    border: 0;
+    color: #9dc2ff;
+    cursor: pointer;
+    font: inherit
+}
+
+.container {
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 0 26px;
+    min-height: 65vh
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 25px
+}
+
+h1 {
+    font-size: 31px;
+    line-height: 1.2;
+    margin: 6px 0 10px;
+    letter-spacing: -.7px
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 16px
+}
+
+.eyebrow {
+    color: var(--brand);
+    font-size: 12px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0
+}
+
+.muted {
+    color: var(--muted)
+}
+
+.small,
+small {
+    font-size: 12px
+}
+
+.panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(31, 51, 96, .025)
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 18px
+}
+
+.metric {
+    min-height: 135px
+}
+
+.big-number {
+    font-weight: 800;
+    font-size: 39px;
+    margin: 8px 0;
+    line-height: 1.1
+}
+
+.metric-text {
+    font-weight: 700;
+    font-size: 24px;
+    margin: 12px 0
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.table-wrap {
+    overflow-x: auto
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+    font-size: 13px
+}
+
+th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    background: #f9fafe
+}
+
+th,
+td {
+    padding: 13px 11px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top
+}
+
+tr:last-child td {
+    border-bottom: 0
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px !important
+}
+
+.tag {
+    background: #ecf2ff;
+    color: #3054a0;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 12px;
+    display: inline-block;
+    white-space: nowrap
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid #d3dcec;
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: white;
+    color: #284263;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap
+}
+
+.btn:hover {
+    text-decoration: none;
+    background: #f0f5ff
+}
+
+.btn.primary {
+    background: var(--brand);
+    color: white;
+    border-color: var(--brand)
+}
+
+.btn.primary:hover {
+    background: var(--brand-hover)
+}
+
+.btn.danger {
+    color: var(--danger);
+    border-color: #f2cad3
+}
+
+.small-btn {
+    padding: 6px 9px;
+    font-size: 12px
+}
+
+.inline-form,
+.actions,
+.filter-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-top: 8px;
+    flex-wrap: wrap
+}
+
+.inline-form select {
+    max-width: 170px;
+    font-size: 12px;
+    padding: 7px
+}
+
+.filter-row {
+    margin: 0 0 20px
+}
+
+.filter-row label {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.form-panel {
+    max-width: 870px
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(200px, 1fr));
+    gap: 18px
+}
+
+.form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600
+}
+
+.form-grid.single {
+    grid-template-columns: 1fr
+}
+
+.full {
+    grid-column: 1/-1
+}
+
+input,
+select {
+    font: inherit;
+    color: var(--ink);
+    border: 1px solid #cdd5e1;
+    border-radius: 8px;
+    padding: 10px 11px;
+    max-width: 100%;
+    background: white
+}
+
+label input,
+label select {
+    width: 100%;
+    min-width: 0
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #9fc0ff;
+    outline-offset: 1px
+}
+
+.notice {
+    background: #e8f6ec;
+    border: 1px solid #b9e1c5;
+    color: #236c36;
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin-bottom: 19px
+}
+
+.notice.error {
+    background: #fff0f0;
+    border-color: #f3c5ca;
+    color: #95293b
+}
+
+.login-wrap {
+    max-width: 440px;
+    margin: 9vh auto
+}
+
+.login-head {
+    text-align: center;
+    margin-bottom: 25px
+}
+
+.login-panel {
+    padding: 30px
+}
+
+.login-panel h1 {
+    font-size: 24px
+}
+
+.login-panel .btn {
+    width: 100%
+}
+
+@media(max-width:920px) {
+    .metrics {
+        grid-template-columns: 1fr
+    }
+
+    .topbar nav {
+        order: 3;
+        width: 100%
+    }
+}
+
+@media(max-width:650px) {
+    .container {
+        padding: 0 13px;
+        margin: 20px auto
+    }
+
+    .panel {
+        padding: 15px
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr
+    }
+
+    .topbar-inner {
+        padding: 13px
+    }
+
+    .page-head h1 {
+        font-size: 26px
+    }
+}

@@ -1,0 +1,30 @@
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Заказ</th>
+        <th>Дата</th>
+        <th>Клиент</th>
+        <th>Тип</th>
+        <th>Стоимость</th>
+        <th>Статус</th>
+        <th>Отправлений</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td><strong>№ {{ o.order_number }}</strong></td>
+        <td>{{ o.order_date or '—' }}</td>
+        <td>{{ o.client_surname }} {{ o.client_name }}</td>
+        <td>{{ o.delivery_type }}</td>
+        <td>{{ o.delivery_cost | money }} ₽</td>
+        <td><span class="tag">{{ o.order_status }}</span></td>
+        <td>{{ o.package_count }}</td>
+      </tr>
+      {% else %}<tr>
+        <td colspan="7" class="empty">Нет заказов</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Рабочая панель</p>
+    <h1>Курьерская служба</h1>
+  </div><a class="btn primary" href="{{ url_for('new_order') }}">+ Оформить заказ</a>
+</div>
+<div class="metrics">
+  <div class="panel metric"><span class="muted">Всего заказов</span>
+    <div class="big-number">{{ count }}</div>
+  </div>
+  <div class="panel metric"><span class="muted">Роль</span>
+    <div class="metric-text">{{ 'Администратор' if g.user.role == 'admin' else 'Менеджер' }}</div>
+  </div>
+  <div class="panel metric"><span class="muted">База</span>
+    <div class="metric-text">PostgreSQL</div>
+  </div>
+</div>
+<section class="panel">
+  <div class="section-title">
+    <h2>Последние заказы</h2><a href="{{ url_for('orders') }}">Все заказы</a>
+  </div>{% with orders=orders %}{% include '_order_table.html' %}{% endwith %}
+</section>
+{% endblock %}

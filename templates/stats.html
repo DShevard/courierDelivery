@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Только администратор</p>
+    <h1>Статистика доставки</h1>
+  </div>
+</div>
+<div class="metrics">
+  <div class="panel metric"><span class="muted">Всего заказов</span>
+    <div class="big-number">{{ totals.orders_total }}</div>
+  </div>
+  <div class="panel metric"><span class="muted">Доставлено</span>
+    <div class="big-number">{{ totals.orders_delivered }}</div>
+  </div>
+  <div class="panel metric"><span class="muted">Сумма стоимостей доставок</span>
+    <div class="big-number">{{ totals.cost_total|money }} ₽</div>
+  </div>
+</div>
+<section class="panel">
+  <h2>Топ-10 по стоимости</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Заказ</th>
+          <th>Стоимость</th>
+          <th>Статус</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in top %}<tr>
+          <td>№ {{ o.order_number }}</td>
+          <td>{{ o.delivery_cost|money }} ₽</td>
+          <td>{{ o.order_status }}</td>
+        </tr>{% else %}<tr>
+          <td colspan="3">Нет заказов</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

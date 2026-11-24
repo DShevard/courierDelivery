@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Только администратор</p>
+        <h1>Пользователи и права</h1>
+    </div>
+</div>
+<section class="panel form-panel">
+    <h2>Добавить сотрудника</h2>
+    <form method="post" class="form-grid"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <label>Логин <input name="username" required minlength="3"></label><label>Пароль <input type="password"
+                name="password" minlength="10" required></label>
+        <label>Роль <select name="role">
+                <option value="manager">Менеджер</option>
+                <option value="admin">Администратор</option>
+            </select></label>
+        <div class="full"><button class="btn primary">Создать учётную запись</button></div>
+    </form>
+</section>
+<section class="panel">
+    <h2>Сотрудники</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Логин</th>
+                    <th>Роль</th>
+                    <th>Активен</th>
+                    <th>Управление</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in rows %}<tr>
+                    <td>{{ u.id }}</td>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ 'Администратор' if u.role == 'admin' else 'Менеджер' }}</td>
+                    <td>{{ 'Да' if u.active else 'Нет' }}</td>
+                    <td>
+                        {% if u.id != g.user.id %}
+                        <div class="inline-form">
+                            <form method="post" action="{{ url_for('set_user_active', user_id=u.id) }}">
+                                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                                <input type="hidden" name="active" value="{{ '0' if u.active else '1' }}">
+                                <button class="btn small-btn" type="submit">
+                                    {{ 'Отключить' if u.active else 'Включить' }}
+                                </button>
+                            </form>
+
+                            <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}"
+                                onsubmit="return confirm('Удалить пользователя?')">
+                                <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+                                <button class="btn danger small-btn" type="submit">
+                                    Удалить
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <span class="muted">Вы</span>
+                        {% endif %}
+                    </td>
+                </tr>{% else %}<tr>
+                    <td colspan="5">Нет пользователей</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

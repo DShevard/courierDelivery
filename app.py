@@ -16,7 +16,6 @@ from flask import (
 from sqlalchemy import BigInteger, Boolean, DateTime, String, Text, create_engine, select
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
-from werkzeug.security import check_password_hash, generate_password_hash
 
 load_dotenv()
 
@@ -62,7 +61,7 @@ class User(Base):
     __tablename__ = 'dsh_07_users_rz'
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     username: Mapped[str] = mapped_column(String(50))
-    password_hash: Mapped[str] = mapped_column(Text)
+    password: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(20))
     active: Mapped[bool] = mapped_column(Boolean)
     created_at = mapped_column(DateTime(timezone=True))
@@ -177,7 +176,7 @@ def login():
         with OrmSession() as orm:
             user = orm.scalar(select(User).where(User.username == username))
             valid = (user is not None and user.active
-                     and check_password_hash(user.password_hash, password))
+                     and user.password == password)
             if valid:
                 session.clear()
                 session['user_id'] = user.id
@@ -397,7 +396,7 @@ def users():
             flash('Логин от 3 символов, пароль от 10, корректная роль', 'error')
         else:
             return mutate('CALL dsh_07_create_user_rz(%s, %s, %s)',
-                          (username, generate_password_hash(password), role),
+                          (username, password, role),
                           'Пользователь создан', url_for('users'))
     rows = fetch_all('SELECT * FROM dsh_07_admin_users_rz ORDER BY id')
     return render_template('users.html', title='Пользователи', rows=rows)
@@ -441,7 +440,7 @@ def init_admin(username: str):
         raise click.ClickException('Пароли не совпадают или слишком короткие')
     with dbapi() as cur:
         cur.execute('CALL dsh_07_create_user_rz(%s, %s, %s)',
-                    (username.strip().lower(), generate_password_hash(p1), 'admin'))
+                    (username.strip().lower(), p1, 'admin'))
     click.echo('Администратор создан. Запустите веб-приложение.')
 
 

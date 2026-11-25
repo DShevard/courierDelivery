@@ -9,6 +9,7 @@ DROP FUNCTION IF EXISTS dsh_07_list_users_rz();
 DROP FUNCTION IF EXISTS dsh_07_dashboard_rz();
 DROP VIEW IF EXISTS dsh_07_admin_orders_rz;
 DROP PROCEDURE IF EXISTS dsh_07_create_package_rz(INTEGER, INTEGER, VARCHAR, VARCHAR, NUMERIC, VARCHAR, VARCHAR);
+DROP PROCEDURE IF EXISTS dsh_07_create_user_rz(VARCHAR, TEXT, VARCHAR);
 
 CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_client_rz
   ON dsh_07_orders_rz(client_phone);
@@ -124,8 +125,8 @@ BEGIN
   IF LENGTH(NEW.username) < 3 THEN
     RAISE EXCEPTION 'Логин должен содержать минимум 3 символа';
   END IF;
-  IF LENGTH(NEW.password_hash) < 20 THEN
-    RAISE EXCEPTION 'Требуется хеш пароля, а не открытый пароль';
+  IF LENGTH(NEW.password) < 10 THEN
+    RAISE EXCEPTION 'Пароль должен содержать минимум 10 символов';
   END IF;
   RETURN NEW;
 END $$;
@@ -343,11 +344,11 @@ BEGIN
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_create_user_rz(
-  p_username VARCHAR, p_hash TEXT, p_role VARCHAR
+  p_username VARCHAR, p_password TEXT, p_role VARCHAR
 ) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  INSERT INTO dsh_07_users_rz(username, password_hash, role)
-  VALUES (p_username, p_hash, p_role);
+  INSERT INTO dsh_07_users_rz(username, password, role)
+  VALUES (p_username, p_password, p_role);
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_set_user_active_rz(

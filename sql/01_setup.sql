@@ -1,7 +1,5 @@
--- Объекты прикладной логики. Выполняется после 00_schema.sql.
 BEGIN;
 
--- Удаляем устаревшие объекты при обновлении ранее установленной БД.
 DROP FUNCTION IF EXISTS dsh_07_orders_by_status_rz(VARCHAR);
 DROP FUNCTION IF EXISTS dsh_07_list_orders_rz();
 DROP FUNCTION IF EXISTS dsh_07_list_clients_rz();
@@ -12,7 +10,6 @@ DROP FUNCTION IF EXISTS dsh_07_dashboard_rz();
 DROP VIEW IF EXISTS dsh_07_admin_orders_rz;
 DROP PROCEDURE IF EXISTS dsh_07_create_package_rz(INTEGER, INTEGER, VARCHAR, VARCHAR, NUMERIC, VARCHAR, VARCHAR);
 
--- Индексы: внешний ключ сам по себе не создаёт индекс на дочернем поле.
 CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_client_rz
   ON dsh_07_orders_rz(client_phone);
 CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_courier_rz
@@ -20,8 +17,6 @@ CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_courier_rz
 CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_status_date_rz
   ON dsh_07_orders_rz(order_status, order_date DESC);
 
--- Триггеры. На каждую рабочую таблицу есть хотя бы один.
--- Проверяем новые и изменённые строки во всех пяти таблицах.
 CREATE OR REPLACE FUNCTION dsh_07_check_client_rz()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -63,7 +58,6 @@ CREATE TRIGGER dsh_07_check_order_rz_tr
 BEFORE INSERT OR UPDATE ON dsh_07_orders_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_order_rz();
 
--- Проверяем вес и адреса отправления при INSERT и UPDATE.
 CREATE OR REPLACE FUNCTION dsh_07_check_package_rz()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
@@ -140,7 +134,6 @@ CREATE TRIGGER dsh_07_check_user_rz_tr
 BEFORE INSERT OR UPDATE ON dsh_07_users_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_user_rz();
 
--- Представления разграничены по назначению; доступ к ним проверяет веб-сервер.
 CREATE OR REPLACE VIEW dsh_07_manager_orders_rz AS
 SELECT o.order_number, o.order_date, o.delivery_type,
        o.delivery_cost, o.order_status, o.client_phone,
@@ -184,13 +177,11 @@ SELECT COUNT(*)::BIGINT AS orders_total,
        COALESCE(SUM(delivery_cost), 0)::NUMERIC AS cost_total
 FROM dsh_07_orders_rz;
 
--- Скалярная функция (одно значение).
 CREATE OR REPLACE FUNCTION dsh_07_total_orders_rz()
 RETURNS BIGINT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   SELECT COUNT(*) FROM dsh_07_orders_rz;
 $$;
 
--- Табличная функция: 10 самых дорогих заказов.
 CREATE OR REPLACE FUNCTION dsh_07_top10_orders_rz()
 RETURNS TABLE(order_number INTEGER, delivery_cost NUMERIC, order_status VARCHAR)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
@@ -200,7 +191,6 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
   LIMIT 10;
 $$;
 
--- CRUD. Все изменения из веб-приложения проходят через процедуры.
 CREATE OR REPLACE PROCEDURE dsh_07_create_client_rz(
   p_phone VARCHAR, p_surname VARCHAR, p_name VARCHAR,
   p_email VARCHAR, p_address VARCHAR
@@ -226,7 +216,6 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_delete_client_rz(p_phone VARCHAR)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 BEGIN
-  -- Защита от каскадного удаления заказов вместе с клиентом.
   IF EXISTS (SELECT 1 FROM dsh_07_orders_rz WHERE client_phone = p_phone) THEN
     RAISE EXCEPTION 'Нельзя удалить клиента с заказами';
   END IF;

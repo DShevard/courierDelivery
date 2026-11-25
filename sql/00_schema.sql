@@ -51,7 +51,6 @@ CREATE TABLE dsh_07_users_rz (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Учебные данные из бизнес-процесса ЛР1. Вход в приложение создаётся отдельно.
 INSERT INTO dsh_07_clients_rz(client_phone, client_surname, client_name, client_email, client_address) VALUES
 ('+79991234567','Иванов','Алексей','ivanov@mail.ru','Москва, ул. Лесная, 10'),
 ('+79993456789','Смирнова','Анна','smirnova@mail.ru','Москва, ул. Садовая, 15'),

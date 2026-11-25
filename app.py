@@ -1,8 +1,3 @@
-"""Учебная информационная система курьерской службы (РЗ, PostgreSQL).
-
-DB-API (psycopg2): чтение через VIEW/функции, запись ТОЛЬКО через CALL.
-ORM (SQLAlchemy): загрузка пользователей для авторизации.
-"""
 from __future__ import annotations
 
 import os
@@ -66,7 +61,6 @@ class Base(DeclarativeBase):
 
 
 class User(Base):
-    """ORM-чтение существующей таблицы авторизации; схема создаётся SQL-скриптом."""
     __tablename__ = 'dsh_07_users_rz'
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     username: Mapped[str] = mapped_column(String(50))
@@ -82,7 +76,6 @@ COURIER_STATUSES = ('Свободен', 'На линии', 'Недоступен
 
 @contextmanager
 def dbapi():
-    """Каждый запрос — параметризованный; при ошибке автоматический rollback."""
     conn = psycopg2.connect(**DB)
     try:
         with conn:
@@ -106,7 +99,6 @@ def fetch_one(sql: str, params: tuple = ()) -> dict | None:
 
 
 def mutate(sql: str, params: tuple, success: str, redirect_to: str):
-    """Только CALL, никогда прямых INSERT/UPDATE/DELETE из приложения."""
     if not sql.lstrip().startswith('CALL '):
         raise ValueError('Операции изменения должны вызывать хранимые процедуры.')
     try:

@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 import os
-import secrets
 from contextlib import contextmanager
 from datetime import date
 from functools import wraps
 from getpass import getpass
-from hmac import compare_digest
 
 import click
 import psycopg2
@@ -134,13 +132,7 @@ def role_required(*roles):
 
 
 @app.before_request
-def load_user_and_csrf():
-    if 'csrf' not in session:
-        session['csrf'] = secrets.token_urlsafe(32)
-    if request.method == 'POST':
-        supplied = request.form.get('csrf', '')
-        if not compare_digest(session['csrf'], supplied):
-            abort(400, description='Недействительный CSRF-токен')
+def load_user():
     g.user = None
     user_id = session.get('user_id')
     if user_id is not None:
@@ -166,7 +158,7 @@ def security_headers(response):
 
 @app.context_processor
 def inject_globals():
-    return {'csrf_token': lambda: session['csrf'], 'statuses': STATUSES,
+    return {'statuses': STATUSES,
             'courier_statuses': COURIER_STATUSES}
 
 
@@ -189,7 +181,6 @@ def login():
             if valid:
                 session.clear()
                 session['user_id'] = user.id
-                session['csrf'] = secrets.token_urlsafe(32)
                 return redirect(url_for('dashboard'))
         flash('Неверный логин или пароль', 'error')
     return render_template('login.html', title='Вход')

@@ -30,8 +30,7 @@
                                 href="{{ url_for('edit_client', phone=c.client_phone) }}">Изменить</a>
                             {% if g.user.role == 'admin' and c.order_count == 0 %}<form method="post"
                                 action="{{ url_for('delete_client', phone=c.client_phone) }}"
-                                onsubmit="return confirm('Удалить клиента?')"><input type="hidden" name="csrf"
-                                    value="{{ csrf_token() }}"><button class="btn danger small-btn">Удалить</button>
+                                onsubmit="return confirm('Удалить клиента?')"><button class="btn danger small-btn">Удалить</button>
                             </form>{% endif %}</div>
                     </td>
                 </tr>{% else %}<tr>

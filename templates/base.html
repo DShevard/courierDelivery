@@ -26,8 +26,7 @@
       </nav>
       <div class="account"><span>{{ g.user.username }} · {{ 'Администратор' if g.user.role == 'admin' else 'Менеджер'
           }}</span>
-        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf"
-            value="{{ csrf_token() }}"><button class="linkbutton" type="submit">Выйти</button></form>
+        <form method="post" action="{{ url_for('logout') }}"><button class="linkbutton" type="submit">Выйти</button></form>
       </div>
     </div>
   </header>

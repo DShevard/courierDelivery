@@ -37,7 +37,6 @@
           </td>
           <td><span class="tag">{{ o.order_status }}</span>
             <form method="post" action="{{ url_for('set_order_status', number=o.order_number) }}" class="inline-form">
-              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <select name="status" aria-label="Новый статус">{% for s in statuses %}<option value="{{ s }}" {% if
                   o.order_status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button
                 class="btn small-btn">Сохранить</button>
@@ -46,7 +45,6 @@
           <td>
             <div>{{ (o.courier_surname ~ ' ' ~ o.courier_name) if o.courier_phone else 'Не назначен' }}</div>
             <form method="post" action="{{ url_for('assign_courier', number=o.order_number) }}" class="inline-form">
-              <input type="hidden" name="csrf" value="{{ csrf_token() }}">
               <select name="courier" aria-label="Назначить курьера">
                 <option value="">Не назначен</option>{% for c in couriers if c.courier_status != 'Недоступен' or c.courier_phone == o.courier_phone %}<option value="{{ c.courier_phone }}" {% if
                   c.courier_phone==o.courier_phone %}selected{% endif %}>{{ c.courier_surname }} {{ c.courier_name }}
@@ -56,8 +54,7 @@
           </td>
           <td>{% if g.user.role == 'admin' %}<form method="post"
               action="{{ url_for('delete_order', number=o.order_number) }}"
-              onsubmit="return confirm('Удалить заказ и все его отправления?')"><input type="hidden" name="csrf"
-                value="{{ csrf_token() }}"><button class="btn danger small-btn">Удалить</button></form>{% else %}<span
+              onsubmit="return confirm('Удалить заказ и все его отправления?')"><button class="btn danger small-btn">Удалить</button></form>{% else %}<span
               class="muted">—</span>{% endif %}</td>
         </tr>
         {% else %}<tr>

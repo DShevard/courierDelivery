@@ -28,8 +28,7 @@
                     <td>{% if g.user.role == 'admin' %}<div class="actions"><a class="btn small-btn"
                                 href="{{ url_for('edit_courier', phone=c.courier_phone) }}">Изменить</a>
                             <form method="post" action="{{ url_for('delete_courier', phone=c.courier_phone) }}"
-                                onsubmit="return confirm('Удалить курьера?')"><input type="hidden" name="csrf"
-                                    value="{{ csrf_token() }}"><button class="btn danger small-btn">Удалить</button>
+                                onsubmit="return confirm('Удалить курьера?')"><button class="btn danger small-btn">Удалить</button>
                             </form>
                         </div>{% else %}—{% endif %}</td>
                 </tr>

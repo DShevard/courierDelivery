@@ -19,7 +19,7 @@ CREATE INDEX IF NOT EXISTS idx_dsh_07_orders_status_date_rz
   ON dsh_07_orders_rz(order_status, order_date DESC);
 
 CREATE OR REPLACE FUNCTION dsh_07_check_client_rz()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF NEW.client_phone IS NULL OR NEW.client_phone !~ '^\+?[0-9]{10,15}$' THEN
     RAISE EXCEPTION 'Телефон клиента: 10–15 цифр, необязательный плюс';
@@ -40,7 +40,7 @@ BEFORE INSERT OR UPDATE ON dsh_07_clients_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_client_rz();
 
 CREATE OR REPLACE FUNCTION dsh_07_check_order_rz()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF NEW.delivery_cost IS NULL OR NEW.delivery_cost < 0 THEN
     RAISE EXCEPTION 'Стоимость доставки не может быть отрицательной';
@@ -60,7 +60,7 @@ BEFORE INSERT OR UPDATE ON dsh_07_orders_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_order_rz();
 
 CREATE OR REPLACE FUNCTION dsh_07_check_package_rz()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF NEW.package_weight IS NULL OR NEW.package_weight <= 0 THEN
     RAISE EXCEPTION 'Вес отправления должен быть больше нуля';
@@ -77,7 +77,7 @@ BEFORE INSERT OR UPDATE ON dsh_07_packages_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_package_rz();
 
 CREATE OR REPLACE FUNCTION dsh_07_check_courier_rz()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF NEW.courier_phone IS NULL OR NEW.courier_phone !~ '^\+?[0-9]{10,15}$' THEN
     RAISE EXCEPTION 'Некорректный номер телефона курьера';
@@ -119,7 +119,7 @@ BEFORE INSERT OR UPDATE ON dsh_07_couriers_rz
 FOR EACH ROW EXECUTE FUNCTION dsh_07_check_courier_rz();
 
 CREATE OR REPLACE FUNCTION dsh_07_check_user_rz()
-RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   NEW.username := LOWER(BTRIM(NEW.username));
   IF LENGTH(NEW.username) < 3 THEN
@@ -179,13 +179,13 @@ SELECT COUNT(*)::BIGINT AS orders_total,
 FROM dsh_07_orders_rz;
 
 CREATE OR REPLACE FUNCTION dsh_07_total_orders_rz()
-RETURNS BIGINT LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+RETURNS BIGINT LANGUAGE sql STABLE SECURITY DEFINER AS $$
   SELECT COUNT(*) FROM dsh_07_orders_rz;
 $$;
 
 CREATE OR REPLACE FUNCTION dsh_07_top10_orders_rz()
 RETURNS TABLE(order_number INTEGER, delivery_cost NUMERIC, order_status VARCHAR)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+LANGUAGE sql STABLE SECURITY DEFINER AS $$
   SELECT o.order_number, o.delivery_cost, o.order_status
   FROM dsh_07_orders_rz AS o
   ORDER BY o.delivery_cost DESC, o.order_number DESC
@@ -195,7 +195,7 @@ $$;
 CREATE OR REPLACE PROCEDURE dsh_07_create_client_rz(
   p_phone VARCHAR, p_surname VARCHAR, p_name VARCHAR,
   p_email VARCHAR, p_address VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   INSERT INTO dsh_07_clients_rz
     (client_phone, client_surname, client_name, client_email, client_address)
@@ -205,7 +205,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_update_client_rz(
   p_phone VARCHAR, p_surname VARCHAR, p_name VARCHAR,
   p_email VARCHAR, p_address VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_clients_rz SET
     client_surname = p_surname, client_name = p_name,
@@ -215,7 +215,7 @@ BEGIN
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_delete_client_rz(p_phone VARCHAR)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM dsh_07_orders_rz WHERE client_phone = p_phone) THEN
     RAISE EXCEPTION 'Нельзя удалить клиента с заказами';
@@ -227,7 +227,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_create_order_rz(
   p_number INTEGER, p_client VARCHAR, p_date DATE,
   p_type VARCHAR, p_cost NUMERIC, p_courier VARCHAR DEFAULT NULL
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   INSERT INTO dsh_07_orders_rz
     (order_number, client_phone, courier_phone, order_date,
@@ -238,7 +238,7 @@ END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_set_order_status_rz(
   p_number INTEGER, p_status VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_orders_rz SET order_status = p_status WHERE order_number = p_number;
   IF NOT FOUND THEN RAISE EXCEPTION 'Заказ не найден'; END IF;
@@ -246,7 +246,7 @@ END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_assign_courier_rz(
   p_number INTEGER, p_phone VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_orders_rz
   SET courier_phone = NULLIF(p_phone, '')
@@ -255,7 +255,7 @@ BEGIN
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_remove_order_rz(p_number INTEGER)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   DELETE FROM dsh_07_orders_rz WHERE order_number = p_number;
   IF NOT FOUND THEN RAISE EXCEPTION 'Заказ не найден'; END IF;
@@ -264,7 +264,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_create_package_rz(
   p_order INTEGER, p_type VARCHAR, p_description VARCHAR,
   p_weight NUMERIC, p_sender VARCHAR, p_recipient VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 DECLARE
   v_no INTEGER;
 BEGIN
@@ -292,7 +292,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_update_package_rz(
   p_order INTEGER, p_no INTEGER, p_type VARCHAR, p_description VARCHAR,
   p_weight NUMERIC, p_sender VARCHAR, p_recipient VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_packages_rz SET
     package_type = p_type, package_description = p_description,
@@ -304,7 +304,7 @@ END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_delete_package_rz(
   p_order INTEGER, p_no INTEGER
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   DELETE FROM dsh_07_packages_rz
   WHERE order_number = p_order AND package_no = p_no;
@@ -314,7 +314,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_create_courier_rz(
   p_phone VARCHAR, p_surname VARCHAR, p_name VARCHAR,
   p_transport VARCHAR, p_status VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   INSERT INTO dsh_07_couriers_rz
     (courier_phone, courier_surname, courier_name, courier_transport, courier_status)
@@ -324,7 +324,7 @@ END $$;
 CREATE OR REPLACE PROCEDURE dsh_07_update_courier_rz(
   p_phone VARCHAR, p_surname VARCHAR, p_name VARCHAR,
   p_transport VARCHAR, p_status VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_couriers_rz SET
     courier_surname = p_surname, courier_name = p_name,
@@ -334,7 +334,7 @@ BEGIN
 END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_delete_courier_rz(p_phone VARCHAR)
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   IF EXISTS (SELECT 1 FROM dsh_07_orders_rz WHERE courier_phone = p_phone) THEN
     RAISE EXCEPTION 'Нельзя удалить назначенного на заказы курьера';
@@ -345,7 +345,7 @@ END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_create_user_rz(
   p_username VARCHAR, p_password TEXT, p_role VARCHAR
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   INSERT INTO dsh_07_users_rz(username, password, role)
   VALUES (p_username, p_password, p_role);
@@ -353,7 +353,7 @@ END $$;
 
 CREATE OR REPLACE PROCEDURE dsh_07_set_user_active_rz(
   p_user_id BIGINT, p_active BOOLEAN
-) LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+) LANGUAGE plpgsql SECURITY DEFINER AS $$
 BEGIN
   UPDATE dsh_07_users_rz SET active = p_active WHERE id = p_user_id;
   IF NOT FOUND THEN RAISE EXCEPTION 'Пользователь не найден'; END IF;
@@ -363,7 +363,7 @@ CREATE OR REPLACE PROCEDURE dsh_07_delete_user_rz(
   p_user_id BIGINT, p_admin_id BIGINT
 )
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = public, pg_temp AS $$
+AS $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM dsh_07_users_rz
@@ -392,7 +392,7 @@ REVOKE ALL ON PROCEDURE
 CREATE OR REPLACE FUNCTION dsh_07_sync_courier_status_rz()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER
-SET search_path = public, pg_temp AS $$
+AS $$
 DECLARE
   v_old VARCHAR;
   v_new VARCHAR;
